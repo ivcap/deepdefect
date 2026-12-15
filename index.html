@@ -2,7 +2,7 @@
 <html lang="hr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Mini Tetris</title>
   <style>
     * {
@@ -10,27 +10,99 @@
       margin: 0;
       padding: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: #0f172a;
+      color: #f8fafc;
+      touch-action: none;
     }
 
     body {
-      height: 100dvh;
-      overflow: hidden;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 8px;
-      background: #0f172a;
-      color: #f8fafc;
+      padding: 6px;
     }
 
     .game-wrapper {
       display: flex;
-      gap: 14px;
-      padding: 14px;
-      max-height: calc(100dvh - 16px);
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      max-width: 420px;
+      height: 100%;
+      padding: 8px;
       background: #1e293b;
       border-radius: 14px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .panel {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 6px 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .panel.next-panel {
+      flex: 0 0 auto;
+      width: 74px;
+      padding: 4px;
+      align-items: center;
+    }
+
+    .panel h2 {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-bottom: 2px;
+    }
+
+    .stat-value {
+      font-size: 17px;
+      font-weight: 700;
+      color: #38bdf8;
+      line-height: 1.1;
+    }
+
+    canvas#next {
+      display: block;
+      width: 52px;
+      height: 52px;
+      background: #090d16;
+      border-radius: 6px;
+    }
+
+    .board-container {
+      flex: 1 1 auto;
+      min-height: 120px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
     }
 
     canvas#board {
@@ -38,91 +110,82 @@
       border: 2px solid #334155;
       border-radius: 8px;
       display: block;
-      width: 240px;
-      height: 480px;
-      max-height: calc(100dvh - 44px);
-      aspect-ratio: 1 / 2;
     }
 
-    .sidebar {
-      width: 148px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .panel {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
-
-    .panel h2 {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #94a3b8;
-      margin-bottom: 2px;
-    }
-
-    .stat-value {
-      font-size: 19px;
-      font-weight: 700;
-      color: #38bdf8;
-    }
-
-    canvas#next {
-      display: block;
-      margin: 4px auto 0;
-      width: 84px;
-      height: 84px;
-      background: #090d16;
-      border-radius: 6px;
-    }
-
-    .controls {
-      font-size: 11px;
-      line-height: 1.45;
-      color: #cbd5e1;
-    }
-
-    .controls kbd {
-      background: #1e293b;
-      border: 1px solid #475569;
-      border-radius: 4px;
-      padding: 0 4px;
-      font-size: 10px;
-      color: #f8fafc;
-    }
-
-    button {
+    .touch-controls {
       width: 100%;
-      padding: 8px 10px;
-      border: none;
-      border-radius: 8px;
-      background: #38bdf8;
-      color: #0f172a;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      transition: background 0.15s ease;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      flex-shrink: 0;
     }
 
-    button:hover {
-      background: #7dd3fc;
+    .touch-row-top {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    button.ctrl-btn,
+    button.util-btn {
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button.ctrl-btn {
+      height: 44px;
+      font-size: 20px;
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+    }
+
+    button.ctrl-btn:active {
+      background: #475569;
+      transform: scale(0.97);
+    }
+
+    button.ctrl-btn.drop-btn {
+      background: #0284c7;
+      border-color: #38bdf8;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+    }
+
+    button.ctrl-btn.drop-btn:active {
+      background: #0369a1;
+    }
+
+    button.util-btn {
+      height: 32px;
+      font-size: 12px;
+      background: #0f172a;
+      color: #38bdf8;
+      border: 1px solid #334155;
+    }
+
+    button.util-btn:active {
+      background: #1e293b;
     }
 
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.84);
+      background: rgba(15, 23, 42, 0.88);
       display: none;
       justify-content: center;
       align-items: center;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
+      padding: 20px;
+      text-align: center;
       z-index: 10;
     }
 
@@ -135,41 +198,104 @@
     }
 
     .overlay button {
-      width: auto;
-      padding: 10px 20px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 10px;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    @media (min-width: 700px) {
+      .game-wrapper {
+        max-width: 540px;
+        flex-direction: row;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 14px;
+        padding: 14px;
+      }
+
+      .top-bar {
+        flex-direction: column;
+        width: 145px;
+        flex: 0 0 145px;
+      }
+
+      .panel.next-panel {
+        width: 100%;
+        padding: 8px;
+      }
+
+      canvas#next {
+        width: 84px;
+        height: 84px;
+      }
+
+      .board-container {
+        flex: 1;
+        height: 100%;
+      }
+
+      .touch-controls {
+        display: none;
+      }
+
+      .desktop-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: auto;
+      }
+    }
+
+    @media (max-width: 699px) {
+      .desktop-actions {
+        display: none;
+      }
     }
   </style>
 </head>
 <body>
   <div class="game-wrapper">
-    <canvas id="board" width="300" height="600"></canvas>
-
-    <div class="sidebar">
+    <div class="top-bar">
       <div class="panel">
         <h2>Bodovi</h2>
         <div id="score" class="stat-value">0</div>
       </div>
 
       <div class="panel">
-        <h2>Očišćeno redova</h2>
+        <h2>Redovi</h2>
         <div id="lines" class="stat-value">0</div>
       </div>
 
-      <div class="panel">
-        <h2>Sljedeći blok</h2>
+      <div class="panel next-panel">
+        <h2>Sljedeći</h2>
         <canvas id="next" width="120" height="120"></canvas>
       </div>
 
-      <div class="panel controls">
-        <h2>Kontrole</h2>
-        <div><kbd>←</kbd> <kbd>→</kbd> Pomak</div>
-        <div><kbd>↑</kbd> Rotacija</div>
-        <div><kbd>↓</kbd> Brže dolje</div>
-        <div><kbd>Space</kbd> Pad na dno</div>
-        <div><kbd>P</kbd> Pauza</div>
+      <div class="desktop-actions">
+        <button id="pauseDesktopBtn" class="util-btn">Pauza (P)</button>
+        <button id="restartDesktopBtn" class="util-btn">Nova igra</button>
       </div>
+    </div>
 
-      <button id="restartBtn">Nova igra</button>
+    <div id="boardContainer" class="board-container">
+      <canvas id="board" width="300" height="600"></canvas>
+    </div>
+
+    <div class="touch-controls">
+      <div class="touch-row-top">
+        <button id="pauseMobileBtn" class="util-btn">Pauza</button>
+        <button id="rotateBtn" class="util-btn">↻ Rotiraj</button>
+        <button id="restartMobileBtn" class="util-btn">Nova igra</button>
+      </div>
+      <button id="leftBtn" class="ctrl-btn" aria-label="Pomak lijevo">←</button>
+      <button id="downBtn" class="ctrl-btn" aria-label="Brže dolje">↓</button>
+      <button id="rightBtn" class="ctrl-btn" aria-label="Pomak desno">→</button>
+      <button id="dropBtn" class="ctrl-btn drop-btn" aria-label="Pad na dno">DROP</button>
     </div>
   </div>
 
@@ -186,13 +312,13 @@
 
     const COLORS = [
       null,
-      "#22d3ee", // I - cyan
-      "#3b82f6", // J - blue
-      "#f97316", // L - orange
-      "#eab308", // O - yellow
-      "#22c55e", // S - green
-      "#a855f7", // T - purple
-      "#ef4444"  // Z - red
+      "#22d3ee",
+      "#3b82f6",
+      "#f97316",
+      "#eab308",
+      "#22c55e",
+      "#a855f7",
+      "#ef4444"
     ];
 
     const SHAPES = [
@@ -236,6 +362,7 @@
 
     const LINE_POINTS = [0, 100, 300, 500, 800];
 
+    const boardContainer = document.getElementById("boardContainer");
     const boardCanvas = document.getElementById("board");
     const ctx = boardCanvas.getContext("2d");
 
@@ -247,7 +374,6 @@
     const overlay = document.getElementById("overlay");
     const overlayTitle = document.getElementById("overlayTitle");
     const overlayText = document.getElementById("overlayText");
-    const restartBtn = document.getElementById("restartBtn");
     const overlayBtn = document.getElementById("overlayBtn");
 
     let grid;
@@ -261,6 +387,33 @@
     let gameOver;
     let paused;
     let animationId;
+
+    function fitBoardToContainer() {
+      const rect = boardContainer.getBoundingClientRect();
+      const availW = Math.max(80, rect.width - 4);
+      const availH = Math.max(120, rect.height - 4);
+
+      let width = availW;
+      let height = width * 2;
+
+      if (height > availH) {
+        height = availH;
+        width = height / 2;
+      }
+
+      boardCanvas.style.width = `${Math.floor(width)}px`;
+      boardCanvas.style.height = `${Math.floor(height)}px`;
+    }
+
+    const resizeObserver = new ResizeObserver(fitBoardToContainer);
+    resizeObserver.observe(boardContainer);
+    window.addEventListener("resize", fitBoardToContainer);
+
+    function vibrate(ms = 10) {
+      if (navigator.vibrate) {
+        navigator.vibrate(ms);
+      }
+    }
 
     function createGrid() {
       return Array.from({ length: ROWS }, () => Array(COLS).fill(0));
@@ -339,6 +492,7 @@
         score += LINE_POINTS[cleared] || cleared * 200;
         dropInterval = Math.max(150, 800 - lines * 20);
         updateStats();
+        vibrate(25);
       }
     }
 
@@ -398,17 +552,19 @@
 
     function hardDrop() {
       if (gameOver || paused) return;
+      const startY = current.y;
       while (!collides(grid, current)) {
         current.y++;
-        score += 2;
       }
       current.y--;
-      score -= 2;
+      const dropped = Math.max(0, current.y - startY);
+      score += dropped * 2;
       merge(grid, current);
       clearLines();
       updateStats();
       spawnPiece();
       dropCounter = 0;
+      vibrate(15);
     }
 
     function togglePause() {
@@ -416,7 +572,7 @@
       paused = !paused;
       if (paused) {
         overlayTitle.textContent = "Pauza";
-        overlayText.textContent = "Pritisni P ili gumb za nastavak";
+        overlayText.textContent = "Pritisni gumb za nastavak";
         overlayBtn.textContent = "Nastavi";
         overlay.classList.add("active");
       } else {
@@ -523,6 +679,7 @@
       overlayBtn.textContent = "Igraj ponovno";
       updateStats();
       spawnPiece();
+      fitBoardToContainer();
       drawBoard();
       animationId = requestAnimationFrame(update);
     }
@@ -543,7 +700,95 @@
       else if (e.code === "KeyP") togglePause();
     });
 
-    restartBtn.addEventListener("click", resetGame);
+    let holdTimer = null;
+    let holdInterval = null;
+
+    function bindHoldButton(id, action, repeatMs = 110) {
+      const btn = document.getElementById(id);
+      const startHold = (e) => {
+        e.preventDefault();
+        action();
+        clearTimeout(holdTimer);
+        clearInterval(holdInterval);
+        holdTimer = setTimeout(() => {
+          holdInterval = setInterval(action, repeatMs);
+        }, 220);
+      };
+      const stopHold = () => {
+        clearTimeout(holdTimer);
+        clearInterval(holdInterval);
+      };
+
+      btn.addEventListener("pointerdown", startHold);
+      btn.addEventListener("pointerup", stopHold);
+      btn.addEventListener("pointerleave", stopHold);
+      btn.addEventListener("pointercancel", stopHold);
+    }
+
+    bindHoldButton("leftBtn", () => movePiece(-1), 110);
+    bindHoldButton("rightBtn", () => movePiece(1), 110);
+    bindHoldButton("downBtn", () => {
+      dropStep();
+      score += 1;
+      updateStats();
+    }, 75);
+
+    document.getElementById("rotateBtn").addEventListener("click", rotatePiece);
+    document.getElementById("dropBtn").addEventListener("click", hardDrop);
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchMoved = false;
+    let lastStepX = 0;
+    const stepPx = 28;
+
+    boardCanvas.addEventListener("touchstart", (e) => {
+      if (!e.touches.length || gameOver || paused) return;
+      const t = e.touches[0];
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+      lastStepX = t.clientX;
+      touchMoved = false;
+    }, { passive: true });
+
+    boardCanvas.addEventListener("touchmove", (e) => {
+      if (!e.touches.length || gameOver || paused) return;
+      const t = e.touches[0];
+      const dxFromStart = t.clientX - touchStartX;
+      const dyFromStart = t.clientY - touchStartY;
+
+      if (Math.abs(dxFromStart) > 10 || Math.abs(dyFromStart) > 10) {
+        touchMoved = true;
+      }
+
+      const diffX = t.clientX - lastStepX;
+      if (Math.abs(diffX) >= stepPx) {
+        const steps = Math.trunc(diffX / stepPx);
+        for (let i = 0; i < Math.abs(steps); i++) {
+          movePiece(steps > 0 ? 1 : -1);
+        }
+        lastStepX += steps * stepPx;
+      }
+
+      if (dyFromStart > 36) {
+        dropStep();
+        score += 1;
+        updateStats();
+        touchStartY = t.clientY;
+      }
+    }, { passive: true });
+
+    boardCanvas.addEventListener("touchend", () => {
+      if (!touchMoved && !gameOver && !paused) {
+        rotatePiece();
+      }
+    });
+
+    document.getElementById("restartMobileBtn").addEventListener("click", resetGame);
+    document.getElementById("restartDesktopBtn").addEventListener("click", resetGame);
+    document.getElementById("pauseMobileBtn").addEventListener("click", togglePause);
+    document.getElementById("pauseDesktopBtn").addEventListener("click", togglePause);
+
     overlayBtn.addEventListener("click", () => {
       if (paused) togglePause();
       else resetGame();
